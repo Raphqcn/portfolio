@@ -1,107 +1,69 @@
-<!-- home > work.vue : typographic project index with a cursor-following preview -->
+<!-- home > work.vue : one large product-style tile per project -->
 <script setup lang="ts">
 import type { ProjectMeta } from "~/types/content";
 
 const { data: projects } = await useFetch<ProjectMeta[]>("/api/projects");
 
-// Hover preview (desktop only)
-const hovered = ref<ProjectMeta | null>(null);
-const pos = reactive({ x: 0, y: 0 });
-
-const onMove = (e: MouseEvent) => {
-  pos.x = e.clientX;
-  pos.y = e.clientY;
-};
-
-const count = computed(() => {
-  const n = projects.value?.length ?? 0;
-  return `${n} ${n > 1 ? "projects" : "project"}`;
-});
+const isExternal = (url?: string) => !!url?.startsWith("http");
 </script>
 
 <template>
-  <section
-    id="work"
-    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 scroll-mt-16"
-  >
-    <UiSectionHead index="01" title="Selected work" :aside="count" />
+  <section id="work" class="scroll-mt-12 py-24 md:py-32">
+    <div class="site-container">
+      <UiSectionHead title="Selected work." subtitle="Things I designed, built and shipped." />
 
-    <ul class="group/list" @mousemove="onMove" @mouseleave="hovered = null">
-      <li
-        v-for="(project, i) in projects"
-        :key="project.slug"
-        class="border-b border-gray-800/60 transition-opacity duration-300 lg:group-hover/list:opacity-30 lg:hover:opacity-100!"
-        @mouseenter="hovered = project"
-      >
-        <NuxtLink
-          :to="`/work/${project.slug}`"
-          class="group grid grid-cols-[auto_1fr_auto] md:grid-cols-[4rem_1fr_10rem_6rem_auto] items-center gap-x-4 md:gap-x-6 py-8 md:py-10"
+      <div class="space-y-6">
+        <article
+          v-for="project in projects"
+          :key="project.slug"
+          class="overflow-hidden rounded-[2rem] bg-tile pt-14 text-center md:pt-20"
         >
-          <span class="text-xs font-mono text-gray-500 self-start pt-2 md:pt-4">
-            {{ String(i + 1).padStart(2, "0") }}
-          </span>
+          <div class="px-6">
+            <p class="text-small text-muted">{{ project.category }} · {{ project.year }}</p>
+            <h3 class="mt-3 text-headline text-ink">{{ project.title }}</h3>
+            <p class="mx-auto mt-4 max-w-2xl text-subhead text-copy">{{ project.summary }}</p>
 
-          <div class="min-w-0">
-            <h3
-              class="font-display font-bold text-white text-3xl sm:text-4xl lg:text-6xl tracking-tight transition-transform duration-300 lg:group-hover:translate-x-3"
-            >
-              {{ project.title }}
-            </h3>
-            <p
-              class="mt-2 text-sm md:text-base text-gray-400 max-w-xl line-clamp-2"
-            >
-              {{ project.summary }}
-            </p>
-            <!-- Mobile meta -->
-            <p class="md:hidden mt-3 text-xs font-mono text-gray-500">
-              {{ project.category }} · {{ project.year }}
-            </p>
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+              <NuxtLink :to="`/work/${project.slug}`" class="link-chevron">
+                Learn more
+                <Icon name="lucide:chevron-right" :size="18" />
+              </NuxtLink>
+              <NuxtLink
+                v-if="project.link && isExternal(project.link)"
+                :to="project.link"
+                target="_blank"
+                class="link-chevron"
+              >
+                Visit
+                <Icon name="lucide:arrow-up-right" :size="16" />
+              </NuxtLink>
+            </div>
           </div>
 
-          <span class="hidden md:block text-sm text-gray-400">
-            {{ project.category }}
-          </span>
-          <span class="hidden md:block text-sm font-mono text-gray-500">
-            {{ project.year }}
-          </span>
-
-          <Icon
-            name="lucide:arrow-up-right"
-            :size="28"
-            class="text-gray-500 group-hover:text-white transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-          />
-        </NuxtLink>
-      </li>
-    </ul>
-
-    <!-- Cursor preview -->
-    <Teleport to="body">
-      <div
-        class="hidden lg:block pointer-events-none fixed top-0 left-0 z-40 w-80 aspect-video transition-[opacity,scale] duration-300"
-        :class="hovered ? 'opacity-100 scale-100' : 'opacity-0 scale-90'"
-        :style="{ transform: `translate(${pos.x + 24}px, ${pos.y - 90}px)` }"
-      >
-        <div
-          v-if="hovered"
-          class="size-full overflow-hidden rounded-2xl border border-white/10 bg-gray-900 shadow-2xl shadow-indigo-950/50"
-        >
-          <NuxtImg
-            v-if="hovered.thumbnail"
-            :src="`/images/thumbnails/${hovered.thumbnail}`"
-            :alt="hovered.title"
-            class="size-full object-cover object-top"
-            format="webp"
-          />
-          <div
-            v-else
-            class="size-full flex items-center justify-center bg-indigo-500/10"
+          <!-- Visual -->
+          <NuxtLink
+            :to="`/work/${project.slug}`"
+            class="mx-auto mt-14 block max-w-5xl px-6 md:mt-16 md:px-12"
+            :aria-label="project.title"
           >
-            <span class="font-display font-bold text-5xl text-white/80">
-              {{ hovered.title.charAt(0) }}
-            </span>
-          </div>
-        </div>
+            <div class="aspect-[16/9] overflow-hidden rounded-t-2xl bg-tile-strong">
+              <NuxtImg
+                v-if="project.thumbnail"
+                :src="`/images/thumbnails/${project.thumbnail}`"
+                :alt="project.title"
+                class="size-full object-cover object-top"
+                format="webp"
+              />
+              <div
+                v-else
+                class="flex size-full items-center justify-center bg-[radial-gradient(ellipse_at_50%_0%,rgba(61,110,245,0.35),transparent_70%)]"
+              >
+                <span class="text-hero text-ink/10">{{ project.title }}</span>
+              </div>
+            </div>
+          </NuxtLink>
+        </article>
       </div>
-    </Teleport>
+    </div>
   </section>
 </template>

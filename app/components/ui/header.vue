@@ -1,4 +1,4 @@
-<!-- ui > header.vue -->
+<!-- ui > header.vue : thin translucent bar, name left, links right -->
 <script setup lang="ts">
 const { data: site } = await useSite();
 
@@ -6,90 +6,61 @@ const isMenuOpen = ref(false);
 
 const links = [
   { name: "Work", to: "/#work" },
-  { name: "Writing", to: "/#writing" },
+  { name: "Writing", to: "/writing" },
   { name: "About", to: "/#about" },
   { name: "Contact", to: "#contact" },
 ];
 
-// Local time (client only, refreshed every 30s)
-const time = ref("");
-let timer: ReturnType<typeof setInterval> | undefined;
-
-onMounted(() => {
-  const update = () => {
-    time.value = new Date().toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: site.value?.timezone,
-    });
-  };
-  update();
-  timer = setInterval(update, 30_000);
-});
-onBeforeUnmount(() => clearInterval(timer));
-
 // Close the mobile menu on navigation
 const route = useRoute();
 watch(() => route.fullPath, () => (isMenuOpen.value = false));
+
+// Lock page scroll while the mobile sheet is open
+watch(isMenuOpen, (open) => {
+  if (import.meta.client) document.body.style.overflow = open ? "hidden" : "";
+});
 </script>
 
 <template>
-  <header
-    class="fixed top-0 inset-x-0 z-50 border-b border-gray-800/60 bg-gray-950/60 backdrop-blur-xl"
-  >
-    <div
-      class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6"
-    >
-      <!-- Identity -->
-      <NuxtLink
-        to="/"
-        class="font-display text-xl font-bold text-white tracking-tight"
-      >
+  <header class="fixed inset-x-0 top-0 z-50 bg-canvas/70 backdrop-blur-xl backdrop-saturate-150">
+    <div class="site-container flex h-12 items-center justify-between">
+      <NuxtLink to="/" class="text-small font-semibold tracking-tight text-ink">
         {{ site?.name }}
       </NuxtLink>
 
-      <!-- Desktop nav -->
       <nav class="hidden md:flex items-center gap-8">
         <NuxtLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="text-sm text-gray-400 hover:text-white transition-colors"
+          class="text-micro text-copy transition-colors hover:text-ink"
         >
           {{ link.name }}
         </NuxtLink>
-
-        <span
-          v-if="time"
-          class="pl-6 border-l border-gray-800 text-xs font-mono text-gray-500"
-        >
-          {{ site?.location }} · {{ time }}
-        </span>
       </nav>
 
-      <!-- Mobile toggle -->
       <button
-        class="md:hidden p-2 -mr-2 text-white"
+        class="md:hidden -mr-2 flex size-10 items-center justify-center text-ink"
         :aria-label="isMenuOpen ? 'Close menu' : 'Open menu'"
+        :aria-expanded="isMenuOpen"
         @click="isMenuOpen = !isMenuOpen"
       >
-        <Icon :name="isMenuOpen ? 'lucide:x' : 'lucide:menu'" :size="26" />
+        <Icon :name="isMenuOpen ? 'lucide:x' : 'lucide:menu'" :size="20" />
       </button>
     </div>
 
-    <!-- Mobile nav -->
+    <!-- Mobile sheet -->
     <nav
       v-if="isMenuOpen"
-      class="md:hidden border-t border-gray-800/60 px-4 py-6 flex flex-col gap-5"
+      class="md:hidden fixed inset-x-0 top-12 bottom-0 bg-canvas px-6 pt-8 flex flex-col gap-2"
     >
       <NuxtLink
-        v-for="(link, i) in links"
+        v-for="link in links"
         :key="link.to"
         :to="link.to"
-        class="flex items-baseline gap-4 font-display text-3xl font-bold text-white"
+        class="py-2 text-title text-ink"
         @click="isMenuOpen = false"
       >
-        <span class="text-xs font-mono text-gray-500">0{{ i + 1 }}</span>
         {{ link.name }}
       </NuxtLink>
     </nav>

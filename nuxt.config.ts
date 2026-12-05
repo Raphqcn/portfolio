@@ -6,6 +6,12 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   css: ['~/assets/css/global.css'],
   modules: ['@nuxt/fonts', '@nuxt/icon', '@nuxt/image'],
+  fonts: {
+    families: [
+      { name: 'Geist', weights: [400, 500, 600] },
+      { name: 'Geist Mono', weights: [400] },
+    ],
+  },
   vite: {
     plugins: [
       tailwindcss(),

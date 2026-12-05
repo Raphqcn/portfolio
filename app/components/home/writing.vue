@@ -2,32 +2,27 @@
 <script setup lang="ts">
 import type { ArticleMeta } from "~/types/content";
 
-const LATEST = 4;
+const LATEST = 3;
 
 const { data: articles } = await useFetch<ArticleMeta[]>("/api/articles");
 const latest = computed(() => (articles.value ?? []).slice(0, LATEST));
 </script>
 
 <template>
-  <section
-    v-if="latest.length"
-    id="writing"
-    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 scroll-mt-16"
-  >
-    <UiSectionHead index="02" title="Writing" aside="Latest articles" />
+  <section v-if="latest.length" id="writing" class="scroll-mt-12 py-24 md:py-32">
+    <div class="site-container">
+      <UiSectionHead title="Writing." subtitle="Notes from building for the web." />
 
-    <UiArticleList :articles="latest" />
+      <div class="mx-auto max-w-prose">
+        <UiArticleList :articles="latest" />
 
-    <NuxtLink
-      to="/writing"
-      class="group mt-8 inline-flex items-center gap-2 text-sm font-mono text-gray-400 hover:text-white transition-colors"
-    >
-      [ All articles ]
-      <Icon
-        name="lucide:arrow-right"
-        :size="16"
-        class="transition-transform duration-300 group-hover:translate-x-1"
-      />
-    </NuxtLink>
+        <div class="mt-10 text-center">
+          <NuxtLink to="/writing" class="link-chevron">
+            All articles
+            <Icon name="lucide:chevron-right" :size="18" />
+          </NuxtLink>
+        </div>
+      </div>
+    </div>
   </section>
 </template>

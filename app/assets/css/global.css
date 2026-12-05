@@ -1,27 +1,97 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens — minimal, product-page style on a deep-blue canvas.
+ * One sans family (Geist), big semibold headlines with tight tracking,
+ * a single blue accent used for links and the primary button only.
+ */
 @theme {
-    --font-sans: "Inter", sans-serif;
+    /* Brand */
+    --color-primary: #3d6ef5;
+    --color-primary-active: #2b58d8;
+    --color-link: #6f9bff;
 
-    --font-display: "Outfit", sans-serif;
+    /* Text */
+    --color-ink: #f5f7fc;
+    --color-copy: #a1abc2;
+    --color-muted: #6b7690;
+
+    /* Surfaces */
+    --color-canvas: #070b16;
+    --color-tile: #0d1322;
+    --color-tile-strong: #131b2e;
+    --color-hairline: #1a2238;
+
+    --color-success: #4ade80;
+
+    /* Families */
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+
+    /* Type scale */
+    --text-hero: clamp(3.5rem, 11vw, 9rem);
+    --text-hero--line-height: 0.95;
+    --text-hero--letter-spacing: -0.045em;
+    --text-hero--font-weight: 600;
+    --text-headline: clamp(2.5rem, 6vw, 4.5rem);
+    --text-headline--line-height: 1.04;
+    --text-headline--letter-spacing: -0.035em;
+    --text-headline--font-weight: 600;
+    --text-title: clamp(1.75rem, 3.5vw, 2.5rem);
+    --text-title--line-height: 1.1;
+    --text-title--letter-spacing: -0.025em;
+    --text-title--font-weight: 600;
+    --text-subhead: clamp(1.25rem, 2.2vw, 1.75rem);
+    --text-subhead--line-height: 1.3;
+    --text-subhead--letter-spacing: -0.015em;
+    --text-lead: 1.25rem;
+    --text-lead--line-height: 1.5;
+    --text-lead--letter-spacing: -0.01em;
+    --text-body: 1.0625rem;
+    --text-body--line-height: 1.6;
+    --text-small: 0.875rem;
+    --text-small--line-height: 1.45;
+    --text-micro: 0.75rem;
+    --text-micro--line-height: 1.4;
+
+    /* Layout */
+    --container-site: 72rem;
+    --container-prose: 42rem;
+}
+
+@utility site-container {
+    @apply mx-auto w-full max-w-site px-6 sm:px-8;
+}
+
+@utility btn-primary {
+    @apply inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-small font-medium text-white transition-colors hover:bg-primary-active;
+}
+
+/* Text link with a trailing chevron: "Learn more >" */
+@utility link-chevron {
+    @apply inline-flex items-center gap-1 text-body text-link transition-colors hover:underline underline-offset-4;
 }
 
 html {
     scroll-behavior: smooth;
+    color-scheme: dark;
 }
 
 body {
-    background-color: #030712;
-    @apply text-gray-200 antialiased;
+    @apply bg-canvas font-sans text-body text-copy antialiased;
 }
 
 ::selection {
-    @apply bg-indigo-500/40 text-white;
+    @apply bg-primary/40 text-ink;
 }
 
-/* Markdown articles (app/pages/articles/[slug].vue) */
+:focus-visible {
+    @apply outline-2 outline-offset-2 outline-link;
+}
+
+/* Markdown content (articles + case studies) */
 .article-content {
-    @apply text-gray-300 leading-relaxed text-base md:text-lg;
+    @apply text-lead text-copy;
 }
 
 .article-content > * + * {
@@ -29,23 +99,19 @@ body {
 }
 
 .article-content h2 {
-    @apply font-display font-bold text-2xl md:text-3xl text-white pt-6;
+    @apply text-title text-ink pt-10;
 }
 
 .article-content h3 {
-    @apply font-display font-bold text-xl md:text-2xl text-white pt-4;
+    @apply text-subhead font-semibold text-ink pt-4;
 }
 
 .article-content a {
-    @apply text-white underline underline-offset-4 decoration-white/40 transition-colors;
-}
-
-.article-content a:hover {
-    @apply decoration-white;
+    @apply text-link hover:underline underline-offset-4;
 }
 
 .article-content strong {
-    @apply text-white font-semibold;
+    @apply font-medium text-ink;
 }
 
 .article-content ul,
@@ -62,25 +128,25 @@ body {
 }
 
 .article-content li::marker {
-    @apply text-gray-500;
+    @apply text-muted;
 }
 
 .article-content blockquote {
-    @apply border-l-2 border-indigo-500/60 pl-5 text-gray-400 italic;
+    @apply text-subhead font-medium text-ink;
 }
 
 .article-content :not(pre) > code {
-    @apply font-mono text-sm text-gray-100 bg-white/4 border border-white/10 rounded-md px-1.5 py-0.5;
+    @apply rounded-md bg-tile px-1.5 py-0.5 font-mono text-[0.85em] text-ink;
 }
 
 .article-content pre {
-    @apply font-mono text-sm text-gray-200 bg-[#0f142072] border border-gray-800/60 rounded-2xl p-5 overflow-x-auto;
+    @apply overflow-x-auto rounded-2xl bg-tile p-6 font-mono text-small text-ink;
 }
 
 .article-content img {
-    @apply rounded-2xl border border-white/10;
+    @apply rounded-2xl;
 }
 
 .article-content hr {
-    @apply border-gray-800/60;
+    @apply border-hairline;
 }

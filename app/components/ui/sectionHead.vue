@@ -1,17 +1,15 @@
-<!-- ui > sectionHead.vue : "01 — Selected work" ............ 2 projects -->
+<!-- ui > sectionHead.vue : centered headline + optional subhead -->
 <script setup lang="ts">
 defineProps<{
-  index: string;
   title: string;
-  aside?: string;
+  subtitle?: string;
 }>();
 </script>
 
 <template>
-  <div
-    class="flex items-baseline justify-between gap-4 pb-4 border-b border-gray-800/60 text-xs font-mono text-gray-500"
-  >
-    <span>[ {{ index }} — {{ title }} ]</span>
-    <span v-if="aside">{{ aside }}</span>
+  <div class="mx-auto max-w-3xl pb-16 text-center md:pb-20">
+    <h2 class="text-headline text-ink">{{ title }}</h2>
+    <p v-if="subtitle" class="mt-5 text-subhead text-copy">{{ subtitle }}</p>
+    <slot />
   </div>
 </template>
